@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Charge run — VNP Charge Central</title>
+    <!-- Before any other script: confirms the session with the server and
+         renews it when it has expired. -->
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="/dataset/dataset.css">
+    <link rel="stylesheet" href="/charging/charging.css">
+    <link rel="stylesheet" href="/charge-run/charge-run.css">
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div data-sidebar-mount data-active="chargebook"></div>
+
+        <main class="main-content run-main">
+            <header class="run-top">
+                <a class="run-back" href="/chargebook">
+                    <svg viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Chargebook
+                </a>
+                <div class="run-heading">
+                    <h1 class="page-title">Charge run</h1>
+                    <p class="page-subtitle" id="run-scope">Loading your run…</p>
+                </div>
+                <div class="run-top-actions">
+                    <span class="run-saved" id="run-saved" hidden>
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Saved
+                    </span>
+                    <a class="btn btn-ghost" href="/chargebook" id="run-pause" title="Everything is saved — resume any time from your Chargebook">Pause &amp; exit</a>
+                    <button class="btn btn-ghost" type="button" id="run-finish">Finish run</button>
+                </div>
+            </header>
+
+            <!-- Progress + counters -->
+            <section class="run-progress" id="run-progress" hidden>
+                <div class="run-progress-row">
+                    <div class="run-progress-label"><strong id="run-pos">0</strong> of <span id="run-total">0</span> · <span id="run-pct">0%</span> done</div>
+                    <div class="run-progress-msg" id="run-msg"></div>
+                </div>
+                <div class="run-bar" id="run-bar">
+                    <div class="run-bar-fill" id="run-bar-fill"></div>
+                    <span class="run-tick" style="left:25%" data-m="25"></span>
+                    <span class="run-tick" style="left:50%" data-m="50"></span>
+                    <span class="run-tick" style="left:75%" data-m="75"></span>
+                </div>
+                <div class="run-counters">
+                    <div class="run-counter ok"><span class="run-counter-n" id="c-success">0</span><span class="run-counter-l">Success</span></div>
+                    <div class="run-counter bad"><span class="run-counter-n" id="c-failed">0</span><span class="run-counter-l">Failed</span></div>
+                    <div class="run-counter"><span class="run-counter-n" id="c-skipped">0</span><span class="run-counter-l">Skipped</span></div>
+                    <div class="run-counter streak"><span class="run-counter-n" id="c-streak">0</span><span class="run-counter-l">Streak <span id="c-best"></span></span></div>
+                    <div class="run-counter"><span class="run-counter-n" id="c-pace">—</span><span class="run-counter-l">Per card</span></div>
+                    <div class="run-counter money"><span class="run-counter-n" id="c-amount">—</span><span class="run-counter-l">Charged this run</span></div>
+                </div>
+            </section>
+
+            <div class="run-loading" id="run-loading"><span class="cc-spinner"></span>Loading your run…</div>
+
+            <!-- Workspace -->
+            <div class="run-grid" id="run-grid" hidden>
+                <section class="run-stage" id="run-stage" aria-live="polite"></section>
+                <aside class="run-side">
+                    <div class="run-panel run-actions" id="run-actions"></div>
+                    <div class="run-panel run-queue">
+                        <div class="run-panel-title">Up next <span class="run-queue-count" id="run-queue-count"></span></div>
+                        <div class="run-queue-list" id="run-queue"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Finished -->
+            <section class="run-summary" id="run-summary" hidden></section>
+        </main>
+    </div>
+
+    <!-- Property change reminder -->
+    <div class="cc-backdrop run-switch" id="run-switch" hidden>
+        <div class="cc-modal run-switch-modal" role="alertdialog" aria-modal="true" aria-labelledby="run-switch-title"></div>
+    </div>
+
+    <!-- Milestone -->
+    <div class="run-milestone" id="run-milestone" hidden></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast-icon"></span>
+        <span class="toast-text"></span>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script src="/charge-run/charge-run.js"></script>
+</body>
+</html>

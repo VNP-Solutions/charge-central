@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Batches — VNP Charge Central</title>
+    <!-- Before any other script: confirms the session with the server and
+         renews it when it has expired. -->
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="file-upload.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar is rendered into this mount by /assets/sidebar.js -->
+        <div data-sidebar-mount data-active="files"></div>
+
+        <!-- ============ Main content ============ -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Batches</h1>
+                    <p class="page-subtitle">Upload Charge Utility master batches. Every row lands in the Charging Backlog as <strong>Ready to Charge</strong> (unless the file says otherwise).</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-ghost" id="tmpl-btn" type="button">
+                        <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M8 2v8M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Master template
+                    </button>
+                    <button class="btn btn-primary" id="upload-btn" type="button">
+                        <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M8 11V3M4.5 6.5L8 3l3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Upload batch
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dropzone -->
+            <section class="dropzone-card" id="dropzone">
+                <input type="file" id="file-input" multiple hidden>
+                <div class="dropzone-inner">
+                    <div class="dropzone-icons">
+                        <div class="ghost-doc left">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M14 3v6h6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="upload-badge">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                                <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="ghost-doc right">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M14 3v6h6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="dropzone-text">
+                        <span class="link">Click here</span> to upload your file or drag and drop
+                    </p>
+                    <p class="dropzone-meta">Supported formats: .xls, .xlsx, .csv &nbsp;·&nbsp; up to 50 MB each</p>
+                </div>
+            </section>
+
+            <section class="required-strip" id="required-strip">
+                <span class="required-strip-label">Every row needs</span>
+                <span class="req-chip">Reservation ID</span>
+                <span class="req-chip">OTA ID</span>
+                <span class="req-chip">Card Number</span>
+                <span class="req-chip">Expiry date</span>
+                <span class="req-chip">CVV</span>
+                <span class="required-strip-note">Anything else may be blank. A blank <em>Processing Status</em> becomes <strong>Ready to Charge</strong>. A Reservation ID already in <strong>Success</strong> is skipped as a duplicate (Declined and History don't count). Anything refused is listed under <strong>Errors &amp; exceptions</strong>.</span>
+            </section>
+
+            <!-- Attached files -->
+            <section class="files-card">
+                <div class="files-card-header">
+                    <div>
+                        <h2 class="files-title">
+                            Attached Files
+                            <span class="files-count" id="files-count">6 total</span>
+                        </h2>
+                        <p class="files-sub" id="files-sub">Here you can explore your uploaded files.</p>
+                    </div>
+                    <div class="files-tools">
+                        <div class="files-tabs" id="files-tabs" role="tablist" aria-label="Batches, errors or Trash">
+                            <button type="button" class="files-tab active" data-tab="batches" role="tab" aria-selected="true">Batches</button>
+                            <button type="button" class="files-tab" data-tab="issues" role="tab" aria-selected="false">
+                                Errors &amp; exceptions <span class="files-tab-count issues" id="issues-count" hidden></span>
+                            </button>
+                            <button type="button" class="files-tab" data-tab="trash" role="tab" aria-selected="false">
+                                Trash <span class="files-tab-count" id="trash-count" hidden></span>
+                            </button>
+                        </div>
+                        <div class="search" id="search">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            <span class="search-spinner" aria-hidden="true"></span>
+                            <input type="text" id="search-input" placeholder="Search files" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="files-table-wrap" id="files-table-wrap">
+                    <table class="files-table">
+                        <thead>
+                            <tr>
+                                <th class="col-check">
+                                    <label class="ck"><input type="checkbox" id="select-all"><span></span></label>
+                                </th>
+                                <th class="col-name">File Name</th>
+                                <th>File Size</th>
+                                <th>Charging progress</th>
+                                <th>Status</th>
+                                <th>Uploaded</th>
+                                <th id="by-col-head">Uploaded By</th>
+                                <th class="col-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="files-tbody">
+                            <!-- rows injected by file-upload.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="files-pagination" id="files-pagination" hidden>
+                    <!-- rendered by file-upload.js -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ Delete Modal ============ -->
+    <div class="modal-backdrop" id="delete-modal" hidden>
+        <div class="modal state-confirm" id="delete-modal-inner">
+            <div class="modal-icon">
+                <div class="modal-spinner"></div>
+                <svg class="modal-warning" viewBox="0 0 32 32">
+                    <path d="M16 4 L29 27 L3 27 Z"/>
+                    <line x1="16" y1="13" x2="16" y2="19"/>
+                    <circle cx="16" cy="23" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg class="modal-tick" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26"/>
+                    <path d="M18 30 L27 39 L42 22"/>
+                </svg>
+                <svg class="modal-cross" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26"/>
+                    <path d="M21 21 L39 39 M39 21 L21 39"/>
+                </svg>
+            </div>
+            <h3 class="modal-title" id="delete-modal-title">Delete this file?</h3>
+            <p class="modal-subtitle" id="delete-modal-subtitle">
+                You're about to delete <strong id="delete-file-name">this file</strong>.
+                This will also remove the file from storage and every parsed data row associated with it.
+                <strong style="display:block;margin-top:6px;color:#FF8A8A;">This action cannot be undone.</strong>
+            </p>
+
+            <div class="modal-progress"><div class="modal-progress-bar" id="delete-progress-bar"></div></div>
+            <p class="modal-progress-text" id="delete-progress-text"></p>
+
+            <div class="modal-actions" id="delete-confirm-actions">
+                <button class="btn btn-ghost" id="delete-cancel">Cancel</button>
+                <button class="btn btn-danger" id="delete-confirm">Delete file</button>
+            </div>
+            <div class="modal-actions" id="delete-close-actions" hidden>
+                <button class="btn btn-primary" id="delete-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Upload Modal ============ -->
+    <div class="modal-backdrop" id="upload-modal" hidden>
+        <div class="modal state-uploading" id="modal">
+            <div class="modal-icon">
+                <div class="modal-spinner"></div>
+                <svg class="modal-tick" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26"/>
+                    <path d="M18 30 L27 39 L42 22"/>
+                </svg>
+                <svg class="modal-cross" viewBox="0 0 60 60">
+                    <circle cx="30" cy="30" r="26"/>
+                    <path d="M21 21 L39 39 M39 21 L21 39"/>
+                </svg>
+            </div>
+            <h3 class="modal-title" id="modal-title">Uploading file</h3>
+            <p class="modal-subtitle" id="modal-subtitle">Preparing…</p>
+
+            <div class="modal-progress"><div class="modal-progress-bar" id="modal-progress-bar"></div></div>
+            <p class="modal-progress-text" id="modal-progress-text">0%</p>
+
+            <div class="modal-errors" id="modal-errors" hidden>
+                <div class="modal-errors-title" id="modal-errors-title">Rows that failed</div>
+                <ul id="modal-errors-list"></ul>
+            </div>
+
+            <div class="modal-actions" id="modal-actions" hidden>
+                <button class="btn btn-ghost" id="modal-view-issues" hidden>View every row</button>
+                <button class="btn btn-primary" id="modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ Errors & exceptions: one upload's issues ============ -->
+    <div class="modal-backdrop issues-backdrop" id="issues-modal" hidden>
+        <div class="issues-modal" role="dialog" aria-modal="true" aria-labelledby="issues-title">
+            <button class="issues-close" type="button" id="issues-close" aria-label="Close">&times;</button>
+            <header class="issues-head">
+                <div class="issues-head-icon" id="issues-icon"></div>
+                <div>
+                    <h3 class="issues-title" id="issues-title">Errors &amp; exceptions</h3>
+                    <p class="issues-sub" id="issues-sub"></p>
+                </div>
+            </header>
+            <div class="issues-chips" id="issues-chips"></div>
+            <div class="issues-table-wrap">
+                <table class="issues-table">
+                    <thead><tr><th>Row</th><th>Reservation ID</th><th>Problem</th><th>Details</th></tr></thead>
+                    <tbody id="issues-tbody"></tbody>
+                </table>
+            </div>
+            <footer class="issues-foot">
+                <span class="issues-foot-note" id="issues-foot-note"></span>
+                <button class="btn btn-ghost" type="button" id="issues-download">Download as Excel</button>
+                <button class="btn btn-primary" type="button" id="issues-done">Close</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ============ Toast ============ -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast-icon"></span>
+        <span class="toast-text"></span>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script src="file-upload.js"></script>
+</body>
+</html>

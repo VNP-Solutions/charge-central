@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Dashboard — VNP Charge Central</title>
+    <!-- Before any other script: confirms the session with the server and
+         renews it when it has expired. -->
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div data-sidebar-mount data-active="dashboard"></div>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">How charging is going — backlog, outcomes, processors and the team.</p>
+                </div>
+            </header>
+
+            <section class="stats-section">
+                <div class="stats-controls">
+                    <div class="period-tabs" id="period-tabs">
+                        <button class="period-tab" type="button" data-period="week">Week</button>
+                        <button class="period-tab active" type="button" data-period="month">Month</button>
+                        <button class="period-tab" type="button" data-period="year">Year</button>
+                        <button class="period-tab" type="button" data-period="all">All time</button>
+                    </div>
+                </div>
+                <div class="stats-grid dash-kpis" id="stats-grid">
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <article class="chart-card chart-card-wide">
+                    <header class="chart-header">
+                        <div>
+                            <h2 class="chart-title">Charges per day</h2>
+                            <p class="chart-sub">Successful vs declined / failed charges, by the day they were charged.</p>
+                        </div>
+                        <div class="chart-legend" id="legend-daily"></div>
+                    </header>
+                    <div class="chart-body">
+                        <div class="chart-canvas-wrap" id="chart-daily"></div>
+                        <div class="chart-empty" id="chart-empty-daily" hidden>No charges in this period yet.</div>
+                    </div>
+                </article>
+
+                <article class="chart-card chart-card-donut">
+                    <header class="chart-header">
+                        <div>
+                            <h2 class="chart-title">Where everything is</h2>
+                            <p class="chart-sub">Every transaction by its processing status now.</p>
+                        </div>
+                    </header>
+                    <div class="chart-body chart-body-donut">
+                        <div class="donut-canvas-wrap">
+                            <div id="chart-status"></div>
+                            <div class="donut-center" id="center-status">
+                                <div class="donut-center-value">—</div>
+                                <div class="donut-center-label">total</div>
+                            </div>
+                        </div>
+                        <div class="donut-legend" id="legend-status"></div>
+                        <div class="chart-empty" id="chart-empty-status" hidden>No transactions yet.</div>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <header class="chart-header">
+                        <div>
+                            <h2 class="chart-title">Leaderboard</h2>
+                            <p class="chart-sub">Successful charges this period. Bulk files and one-by-one runs both count.</p>
+                        </div>
+                    </header>
+                    <div class="chart-body"><div class="leaderboard" id="leaderboard"></div></div>
+                </article>
+
+                <article class="chart-card">
+                    <header class="chart-header">
+                        <div>
+                            <h2 class="chart-title">Processors</h2>
+                            <p class="chart-sub">Outcomes this period, and what's still waiting on each processor.</p>
+                        </div>
+                    </header>
+                    <div class="chart-body"><div class="proc-perf" id="proc-perf"></div></div>
+                </article>
+
+                <article class="chart-card">
+                    <header class="chart-header">
+                        <div>
+                            <h2 class="chart-title">Ready to Charge — who has what</h2>
+                            <p class="chart-sub">Open workload per member, and what's still unassigned in the Charging Backlog.</p>
+                        </div>
+                        <a class="btn btn-ghost dash-link" href="/backlog">Open backlog</a>
+                    </header>
+                    <div class="chart-body"><div class="workload" id="workload"></div></div>
+                </article>
+            </section>
+
+            <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+                <span class="toast-icon"></span>
+                <span class="toast-text"></span>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts@4.0.0/dist/apexcharts.min.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

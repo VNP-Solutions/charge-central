@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Processor DB — VNP Charge Central</title>
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="/dataset/dataset.css">
+    <link rel="stylesheet" href="/processor-db/processor-db.css">
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div data-sidebar-mount data-active="processor-db"></div>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Processor DB</h1>
+                    <p class="page-subtitle">Which processors have an account for which property. Transactions are matched by <strong>OTA ID → Property Identifier</strong> (or Hotel ID); only processors that are <strong>Active</strong> for a property can charge it.</p>
+                </div>
+                <div class="pdb-actions" id="pdb-actions">
+                    <button class="btn btn-ghost" type="button" id="pdb-template">Template</button>
+                    <button class="btn btn-ghost" type="button" id="pdb-export">Export</button>
+                    <button class="btn btn-primary admin-only" type="button" id="pdb-upload">
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M8 11V3M4.5 6.5L8 3l3.5 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        Upload Processor DB
+                    </button>
+                    <input type="file" id="pdb-file" accept=".xlsx,.xls,.csv" hidden>
+                </div>
+            </header>
+
+            <section class="pdb-stats" id="pdb-stats">
+                <div class="stat-card stat-skeleton"></div>
+                <div class="stat-card stat-skeleton"></div>
+                <div class="stat-card stat-skeleton"></div>
+            </section>
+
+            <section class="data-card pdb-card">
+                <div class="pdb-toolbar">
+                    <div class="pdb-search-row">
+                    <div class="search" id="pdb-search-wrap">
+                        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <input type="text" id="pdb-search" placeholder="Search property, Hotel ID, Property Identifier, descriptor, city…" autocomplete="off">
+                    </div>
+                    <button type="button" class="btn btn-ghost pdb-clear" id="pdb-clear" hidden>Clear column filters</button>
+                    </div>
+                    <div class="pdb-filter-row">
+                        <span class="pdb-filter-label">Processor</span>
+                        <div class="pdb-chips" id="pdb-proc-chips"></div>
+                    </div>
+                    <div class="pdb-filter-row">
+                        <span class="pdb-filter-label">Status</span>
+                        <div class="pdb-chips" id="pdb-status-chips"></div>
+                    </div>
+                </div>
+                <div class="pdb-table-wrap">
+                    <table class="pdb-table">
+                        <thead><tr id="pdb-head"></tr></thead>
+                        <tbody id="pdb-body"></tbody>
+                    </table>
+                </div>
+                <div class="data-pagination" id="pdb-pagination"></div>
+            </section>
+        </main>
+    </div>
+
+    <div class="pdb-menu" id="pdb-menu" hidden></div>
+    <div class="filter-popover" id="pdb-filter-popover" hidden></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast-icon"></span>
+        <span class="toast-text"></span>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script src="/processor-db/processor-db.js"></script>
+</body>
+</html>

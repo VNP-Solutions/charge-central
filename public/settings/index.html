@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Settings — VNP Charge Central</title>
+    <!-- Before any other script: confirms the session with the server and
+         renews it when it has expired. -->
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div data-sidebar-mount data-active="settings"></div>
+
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Settings</h1>
+                    <p class="page-subtitle">Processors, child templates, master template fields and statuses.</p>
+                </div>
+            </header>
+
+            <section class="settings-card" id="processors-card">
+                <div class="settings-card-head">
+                    <div>
+                        <h2 class="settings-title">Processors</h2>
+                        <p class="settings-sub">Each processor has a <strong>child template</strong>: the exact columns its bulk charge file needs, and which master-template field fills each one. Add a processor by uploading its template — columns are matched automatically and you can adjust anything before saving. Members pick from the processors that are switched on.</p>
+                    </div>
+                    <button class="btn btn-primary" id="add-proc-btn" type="button">
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Add processor
+                    </button>
+                </div>
+                <div class="proc-editor" id="proc-editor" hidden></div>
+                <div class="proc-list" id="proc-list">
+                    <div class="rules-loading">Loading…</div>
+                </div>
+            </section>
+
+            <section class="settings-card" id="fields-card">
+                <div class="settings-card-head">
+                    <div>
+                        <h2 class="settings-title">Master template fields</h2>
+                        <p class="settings-sub">The columns of the master template. Add your own: they join the end of the template download, are read from uploaded batches, and appear in every table (filter, sort, edit), export and the processor mapping. <span id="fields-builtin-note"></span></p>
+                    </div>
+                    <div class="fields-head-actions">
+                        <button class="btn btn-ghost" id="fields-template-btn" type="button">Download template</button>
+                        <button class="btn btn-primary" id="add-field-btn" type="button">
+                            <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                            Add field
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rule-add" id="field-add" hidden>
+                    <div class="rule-add-fields">
+                        <div class="rule-field">
+                            <label for="field-label">Display name</label>
+                            <input type="text" class="settings-input" id="field-label" maxlength="60" placeholder="e.g. Loyalty Tier" autocomplete="off">
+                        </div>
+                        <div class="rule-field">
+                            <label for="field-key">Field name <span class="field-auto" id="field-auto">auto</span></label>
+                            <input type="text" class="settings-input mono" id="field-key" maxlength="48" placeholder="loyalty_tier" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="rule-field">
+                            <label>Field type</label>
+                            <div class="cdd" id="field-type"></div>
+                        </div>
+                        <div class="rule-add-actions">
+                            <button class="btn btn-ghost" id="field-cancel" type="button">Cancel</button>
+                            <button class="btn btn-primary" id="field-save" type="button">Add field</button>
+                        </div>
+                    </div>
+                    <p class="field-hint" id="field-hint">The column header in the template is the display name.</p>
+                    <div class="rule-error" id="field-error" role="alert" hidden></div>
+                </div>
+
+                <div class="rules-list" id="fields-list">
+                    <div class="rules-loading">Loading…</div>
+                </div>
+            </section>
+
+            <section class="settings-card" id="statuses-card">
+                <div class="settings-card-head">
+                    <div>
+                        <h2 class="settings-title">Statuses</h2>
+                        <p class="settings-sub">Add your own processing statuses on top of the built-in flow (Ready to Charge → Sent to Processor → Success / Declined / Failed). Choose a colour and where transactions with that status live: the open lists (<strong>Transactions</strong> / <strong>Chargebook</strong>), <strong>Success</strong> or <strong>Declined</strong>. A custom status can be removed once no transaction uses it.</p>
+                    </div>
+                    <button class="btn btn-ghost" id="add-status-btn" type="button">
+                        <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Add status
+                    </button>
+                </div>
+
+                <div class="rule-add" id="status-add" hidden>
+                    <div class="rule-add-fields">
+                        <div class="rule-field">
+                            <label for="status-name">Name</label>
+                            <input type="text" class="settings-input" id="status-name" maxlength="40" placeholder="e.g. Sent to Comms" autocomplete="off">
+                        </div>
+                        <div class="rule-field">
+                            <label>Colour</label>
+                            <div class="cdd" id="status-variant"></div>
+                        </div>
+                        <div class="rule-field">
+                            <label>Transactions live in</label>
+                            <div class="cdd" id="status-destination"></div>
+                        </div>
+                        <div class="rule-add-actions">
+                            <button class="btn btn-ghost" id="status-cancel" type="button">Cancel</button>
+                            <button class="btn btn-primary" id="status-save" type="button">Save status</button>
+                        </div>
+                    </div>
+                    <div class="rule-error" id="status-error" role="alert" hidden></div>
+                </div>
+
+                <div class="rules-list" id="statuses-list">
+                    <div class="rules-loading">Loading…</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast-icon"></span>
+        <span class="toast-text"></span>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script src="settings.js"></script>
+</body>
+</html>

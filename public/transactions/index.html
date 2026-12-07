@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>(function(){try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();</script>
+    <title>Transactions — VNP Charge Central</title>
+    <!-- Before any other script: confirms the session with the server and
+         renews it when it has expired. -->
+    <script src="/assets/session.js"></script>
+    <link rel="stylesheet" href="/assets/sidebar.css">
+    <link rel="stylesheet" href="/assets/dashboard.css">
+    <link rel="stylesheet" href="/dataset/dataset.css">
+    <link rel="stylesheet" href="/charging/charging.css">
+    <link rel="stylesheet" href="/assets/theme-light.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar is rendered into this mount by /assets/sidebar.js -->
+        <div data-sidebar-mount data-active="transactions"></div>
+
+        <!-- ============ Main content ============ -->
+        <main class="main-content">
+            <header class="page-header">
+                <div>
+                    <h1 class="page-title">Transactions</h1>
+                    <p class="page-subtitle">Every open transaction across all batches — Ready to Charge and Sent to Processor.</p>
+                </div>
+            </header>
+
+            <!-- ============ Stats ============ -->
+            <section class="stats-section">
+                <div class="stats-controls">
+                    <div class="period-tabs" id="period-tabs" role="tablist" aria-label="Stats period">
+                        <button class="period-tab active" data-period="all" role="tab" aria-selected="true">All time</button>
+                        <button class="period-tab" data-period="year" role="tab" aria-selected="false">Year</button>
+                        <button class="period-tab" data-period="month" role="tab" aria-selected="false">Month</button>
+                        <button class="period-tab" data-period="week" role="tab" aria-selected="false">Week</button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="stats-grid">
+                    <!-- Skeleton cards while first fetch is in flight -->
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                    <div class="stat-card stat-skeleton"></div>
+                </div>
+            </section>
+
+            <section class="data-card">
+                <div class="data-card-header">
+                    <div>
+                        <h2 class="data-title">
+                            Open transactions
+                            <span class="data-count" id="data-count">0 total</span>
+                        </h2>
+                        <p class="data-sub">Search by Reservation ID, Property, OTA ID, Portfolio, Guest or card number.</p>
+                    </div>
+                    <div class="data-tools">
+                        <div class="export-wrap" id="export-wrap">
+                            <button class="btn btn-ghost export-btn" id="export-btn" type="button">
+                                <svg viewBox="0 0 16 16" fill="none">
+                                    <path d="M8 2v8M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Export
+                                <svg class="export-chevron" viewBox="0 0 12 12" fill="none">
+                                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <div class="export-menu" id="export-menu" hidden>
+                                <button class="export-option" type="button" data-action="export-all">
+                                    <svg viewBox="0 0 16 16" fill="none">
+                                        <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    </svg>
+                                    Export all
+                                </button>
+                                <button class="export-option" type="button" data-action="export-selected" id="export-selected-btn" disabled>
+                                    <svg viewBox="0 0 16 16" fill="none">
+                                        <rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M5.5 8l2 2 3-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                    <span>Export selected <span class="export-count" id="export-count" hidden></span></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="search" id="search">
+                            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+                                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                            <span class="search-spinner" aria-hidden="true"></span>
+                            <input type="text" id="search-input" placeholder="Search by Reservation ID, Property, OTA ID, Guest…" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-table-wrap" id="data-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr id="data-thead-row"></tr>
+                        </thead>
+                        <tbody id="data-tbody">
+                            <!-- rows injected by dataset.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="data-pagination" id="data-pagination" hidden></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============ Filter Popover (single instance, repositioned per click) ============ -->
+    <div class="filter-popover" id="filter-popover" hidden></div>
+
+    <!-- ============ Details Modal ============ -->
+    <div class="details-backdrop" id="details-modal" hidden>
+        <button class="details-nav prev" id="details-prev" aria-label="Previous transaction" title="Previous (←)">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M15 6L9 12L15 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <button class="details-nav next" id="details-next" aria-label="Next transaction" title="Next (→)">
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <div class="details-modal" id="details-modal-inner" role="dialog" aria-modal="true" aria-labelledby="details-res-id">
+            <button class="details-close" id="details-close" aria-label="Close details">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <header class="details-header">
+                <div class="details-header-col">
+                    <div class="details-header-label">Reservation ID</div>
+                    <div class="details-header-value" id="details-res-id">—</div>
+                    <div class="details-header-sub" id="details-dba"></div>
+                </div>
+                <div class="details-header-col right">
+                    <div class="details-header-label">To charge</div>
+                    <div class="details-header-amount" id="details-amount">—</div>
+                </div>
+            </header>
+            <div class="details-body" id="details-body"></div>
+        </div>
+    </div>
+
+    <!-- ============ Toast ============ -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span class="toast-icon"></span>
+        <span class="toast-text"></span>
+    </div>
+
+    <script src="/assets/sidebar.js"></script>
+    <script>window.DATASET_VIEW='all';</script>
+    <script src="/dataset/dataset.js"></script>
+    <script src="/charging/charging.js"></script>
+</body>
+</html>
